@@ -1,0 +1,108 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Usuario {
+  id             Int            @id @default(autoincrement())
+  nome           String
+  email          String         @unique
+  senha          String
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+
+  habitos        Habito[]
+  notificacoes   Notificacao[]
+  relatorios     Relatorio[]
+  configuracao   Configuracao?
+}
+
+model Habito {
+  id           Int            @id @default(autoincrement())
+  nome         String
+  descricao    String
+  frequencia   String
+  ativo        Boolean
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+
+  usuarioId    Int
+  usuario      Usuario        @relation(fields: [usuarioId], references: [id])
+
+  registros    RegistroHabito[]
+
+  categoriaId  Int
+  categoria    Categoria      @relation(fields: [categoriaId], references: [id])
+
+  meta         Meta?
+  progresso    Progresso?
+}
+
+model RegistroHabito {
+  id         Int      @id @default(autoincrement())
+  data       DateTime
+  concluido  Boolean
+
+  habitoId   Int
+  habito     Habito   @relation(fields: [habitoId], references: [id])
+}
+
+model Categoria {
+  id       Int      @id @default(autoincrement())
+  nome     String
+
+  habitos  Habito[]
+}
+
+model Meta {
+  id             Int      @id @default(autoincrement())
+  descricao      String
+  valorObjetivo  Int
+  dataLimite     DateTime
+
+  habitoId       Int      @unique
+  habito         Habito   @relation(fields: [habitoId], references: [id])
+}
+
+model Notificacao {
+  id         Int      @id @default(autoincrement())
+  mensagem   String
+  dataEnvio  DateTime @default(now())
+  lida       Boolean  @default(false)
+
+  usuarioId  Int
+  usuario    Usuario  @relation(fields: [usuarioId], references: [id])
+}
+
+model Progresso {
+  id             Int     @id @default(autoincrement())
+  percentual     Float
+  sequenciaDias  Int
+
+  habitoId       Int     @unique
+  habito         Habito  @relation(fields: [habitoId], references: [id])
+}
+
+model Configuracao {
+  id                   Int     @id @default(autoincrement())
+  tema                 String
+  notificacoesAtivas   Boolean
+
+  usuarioId            Int     @unique
+  usuario              Usuario @relation(fields: [usuarioId], references: [id])
+}
+
+model Relatorio {
+  id          Int      @id @default(autoincrement())
+  dataInicio  DateTime
+  dataFim     DateTime
+  resumo      String
+
+  usuarioId   Int
+  usuario     Usuario  @relation(fields: [usuarioId], references: [id])
+}
